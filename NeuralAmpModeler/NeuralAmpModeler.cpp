@@ -1,12 +1,23 @@
 #include <algorithm> // std::clamp, std::min
+#include <chrono>
 #include <cmath> // pow
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <utility>
+#include <vector>
 
 #include "Colors.h"
 #include "../NeuralAmpModelerCore/NAM/activations.h"
 #include "../NeuralAmpModelerCore/NAM/get_dsp.h"
+#include "../NeuralAmpModelerCore/NAM/wavenet/engine_prefer.h"
+#if defined(NAM_ENABLE_FUSED) && defined(NAM_ENABLE_SME2)
+  #include "../NeuralAmpModelerCore/NAM/wavenet/fused_sme2.h"
+#endif
 // clang-format off
 // These includes need to happen in this order or else the latter won't know
 // a bunch of stuff.
@@ -21,6 +32,41 @@ using namespace iplug;
 using namespace igraphics;
 
 const double kDCBlockerFrequency = 5.0;
+
+namespace
+{
+// iOS document-picker paths lose security-scoped access after the picker returns.
+// Keep a durable copy under the app container so reload/bench can open the file again.
+std::string PersistCopyUnderHomeCaches(const std::filesystem::path& src)
+{
+  const char* home = std::getenv("HOME");
+  if (home == nullptr || home[0] == '\0')
+    return src.string();
+
+  std::error_code ec;
+  if (!std::filesystem::exists(src, ec) || ec)
+    return src.string();
+
+  const auto dir = std::filesystem::path(home) / "Library" / "Caches" / "NAMPersisted";
+  std::filesystem::create_directories(dir, ec);
+  if (ec)
+    return src.string();
+
+  auto dst = dir / src.filename();
+  // Avoid stomping another file of the same name with different contents.
+  if (std::filesystem::exists(dst, ec))
+  {
+    const auto stem = src.stem().string();
+    const auto ext = src.extension().string();
+    dst = dir / (stem + "-" + std::to_string(std::filesystem::file_size(src, ec)) + ext);
+  }
+
+  std::filesystem::copy_file(src, dst, std::filesystem::copy_options::overwrite_existing, ec);
+  if (ec)
+    return src.string();
+  return dst.string();
+}
+} // namespace
 
 // Styles
 const IVColorSpec colorSpec{
@@ -576,6 +622,259 @@ bool NeuralAmpModeler::OnMessage(int msgTag, int ctrlTag, int dataSize, const vo
   }
 }
 
+void NeuralAmpModeler::RunAmpIrBenchFromUI()
+{
+  using clock = std::chrono::high_resolution_clock;
+
+  if (mNAMPath.GetLength() == 0)
+  {
+    _ShowMessageBox(GetUI(), "Load a .nam model first (Files picker).", "Amp/IR Bench", kMB_OK);
+    return;
+  }
+
+  auto modelPath = std::filesystem::u8path(mNAMPath.Get());
+  {
+    std::error_code ec;
+    if (!std::filesystem::exists(modelPath, ec) || ec)
+    {
+      _ShowMessageBox(GetUI(),
+                      "Model file is no longer readable (iOS Files access expired).\n"
+                      "Re-pick the .nam, then run Bench again.",
+                      "Amp/IR Bench failed", kMB_OK);
+      return;
+    }
+  }
+
+  constexpr size_t kBufferSize = 64;
+  constexpr double kSeconds = 5.0; // per timed pass; interleaved rounds damp DVFS/thermal bias
+  constexpr int kTimedRounds = 3;
+  constexpr int kWarmupBuffers = 64;
+  const double slim = GetParam(kSlim)->Value();
+
+  try
+  {
+    auto wallMs = [](auto t1, auto t2) { return std::chrono::duration<double, std::milli>(t2 - t1).count(); };
+    auto median3 = [](double a, double b, double c) {
+      if (a > b)
+        std::swap(a, b);
+      if (b > c)
+        std::swap(b, c);
+      if (a > b)
+        std::swap(a, b);
+      return b;
+    };
+    auto min3 = [](double a, double b, double c) { return std::min(a, std::min(b, c)); };
+
+    std::unique_ptr<dsp::ImpulseResponse> ownedIr;
+    dsp::ImpulseResponse* ir = nullptr;
+    const char* irEngine = "none";
+    size_t irTaps = 0;
+
+    // Probe sample rate from an Auto load first.
+    double sampleRate = 48000.0;
+    {
+      nam::wavenet::ScopedEnginePrefer scope(nam::wavenet::EnginePrefer::Auto);
+      auto probe = nam::get_dsp(modelPath);
+      if (!probe)
+        throw std::runtime_error("Failed to load model");
+      if (nam::SlimmableModel* s = dynamic_cast<nam::SlimmableModel*>(probe.get()))
+        s->SetSlimmableSize(slim);
+      sampleRate = probe->GetExpectedSampleRate() > 0.0 ? probe->GetExpectedSampleRate() : 48000.0;
+      probe->Reset(sampleRate, static_cast<int>(kBufferSize));
+    }
+
+    if (mIRPath.GetLength() > 0)
+    {
+      auto irPath = std::filesystem::u8path(mIRPath.Get());
+      std::error_code ec;
+      if (std::filesystem::exists(irPath, ec) && !ec)
+      {
+        ownedIr = std::make_unique<dsp::ImpulseResponse>(irPath.string().c_str(), sampleRate);
+        if (ownedIr->GetWavState() == dsp::wav::LoadReturnCode::SUCCESS)
+          ir = ownedIr.get();
+      }
+    }
+    if (ir == nullptr && mIR != nullptr)
+      ir = mIR.get();
+    if (ir != nullptr)
+    {
+      irTaps = ir->GetNumTaps();
+      switch (ir->GetActiveImplementation())
+      {
+        case dsp::ConvolutionImplementation::Direct: irEngine = "direct"; break;
+        case dsp::ConvolutionImplementation::FFT: irEngine = "partitioned-fft"; break;
+        case dsp::ConvolutionImplementation::Auto: irEngine = "auto"; break;
+      }
+    }
+
+    std::vector<NAM_SAMPLE> inBuf(kBufferSize), outBuf(kBufferSize), irIn(kBufferSize);
+    for (size_t i = 0; i < kBufferSize; i++)
+      inBuf[i] = static_cast<NAM_SAMPLE>(0.01 * std::sin(0.1 * static_cast<double>(i)));
+    NAM_SAMPLE* inPtr = inBuf.data();
+    NAM_SAMPLE* outPtr = outBuf.data();
+    double* irInPtr = irIn.data();
+
+    const size_t numBuffers = static_cast<size_t>((sampleRate / static_cast<double>(kBufferSize)) * kSeconds);
+    const double audioMs = (static_cast<double>(numBuffers) * static_cast<double>(kBufferSize) / sampleRate) * 1000.0;
+
+    struct EngineSlot
+    {
+      nam::wavenet::EnginePrefer prefer;
+      const char* label;
+      std::unique_ptr<nam::DSP> model;
+      double runs[kTimedRounds]{};
+      bool ok = false;
+      std::string note;
+    };
+
+    EngineSlot slots[3] = {
+      {nam::wavenet::EnginePrefer::Generic, "generic", nullptr, {}, false, {}},
+      {nam::wavenet::EnginePrefer::FusedNeon, "fused NEON", nullptr, {}, false, {}},
+      {nam::wavenet::EnginePrefer::FusedSme2, "fused SME2", nullptr, {}, false, {}},
+    };
+
+    for (auto& slot : slots)
+    {
+      try
+      {
+        nam::wavenet::ScopedEnginePrefer scope(slot.prefer);
+        slot.model = nam::get_dsp(modelPath);
+        if (!slot.model)
+        {
+          slot.note = "load failed";
+          continue;
+        }
+        if (nam::SlimmableModel* s = dynamic_cast<nam::SlimmableModel*>(slot.model.get()))
+          s->SetSlimmableSize(slim);
+        slot.model->Reset(sampleRate, static_cast<int>(kBufferSize));
+        for (int i = 0; i < kWarmupBuffers; i++)
+          slot.model->process(&inPtr, &outPtr, static_cast<int>(kBufferSize));
+        slot.ok = true;
+        if (slot.prefer == nam::wavenet::EnginePrefer::FusedSme2)
+        {
+#if defined(NAM_ENABLE_FUSED) && defined(NAM_ENABLE_SME2)
+          slot.note = nam::wavenet::fused::sme2_available() ? "SME2 CM" : "SME2 n/a → NEON";
+#else
+          slot.note = "SME2 not built";
+#endif
+        }
+      }
+      catch (const std::exception& e)
+      {
+        slot.note = e.what();
+        slot.ok = false;
+        slot.model.reset();
+      }
+    }
+
+    // Interleave engines each round (rotate start) so thermal/DVFS hits all paths equally.
+    // Sequential "all generic, then all NEON, then all SME2" made the first look best.
+    for (int round = 0; round < kTimedRounds; round++)
+    {
+      for (int k = 0; k < 3; k++)
+      {
+        EngineSlot& slot = slots[(round + k) % 3];
+        if (!slot.ok || !slot.model)
+          continue;
+        // Brief warmup after switching engines (pipeline / cache).
+        for (int i = 0; i < 8; i++)
+          slot.model->process(&inPtr, &outPtr, static_cast<int>(kBufferSize));
+        const auto t1 = clock::now();
+        for (size_t i = 0; i < numBuffers; i++)
+          slot.model->process(&inPtr, &outPtr, static_cast<int>(kBufferSize));
+        slot.runs[round] = wallMs(t1, clock::now());
+      }
+    }
+
+    double irMs = 0.0;
+    if (ir)
+    {
+      for (int i = 0; i < kWarmupBuffers; i++)
+      {
+        std::memcpy(irIn.data(), inBuf.data(), kBufferSize * sizeof(double));
+        ir->Process(&irInPtr, 1, kBufferSize);
+      }
+      double runs[kTimedRounds];
+      for (int run = 0; run < kTimedRounds; run++)
+      {
+        const auto t1 = clock::now();
+        for (size_t i = 0; i < numBuffers; i++)
+        {
+          std::memcpy(irIn.data(), inBuf.data(), kBufferSize * sizeof(double));
+          ir->Process(&irInPtr, 1, kBufferSize);
+        }
+        runs[run] = wallMs(t1, clock::now());
+      }
+      irMs = median3(runs[0], runs[1], runs[2]);
+    }
+
+    const double genericMed =
+      slots[0].ok ? median3(slots[0].runs[0], slots[0].runs[1], slots[0].runs[2]) : 0.0;
+
+    auto fmtLine = [&](const EngineSlot& slot, std::ostringstream& ss, bool detail) {
+      ss << slot.label << ": ";
+      if (!slot.ok)
+      {
+        ss << "FAIL (" << slot.note << ")\n";
+        return;
+      }
+      const double med = median3(slot.runs[0], slot.runs[1], slot.runs[2]);
+      const double best = min3(slot.runs[0], slot.runs[1], slot.runs[2]);
+      ss << std::fixed << std::setprecision(2) << med << " ms  RTF " << (audioMs / med) << "x";
+      if (slots[0].ok && &slot != &slots[0] && med > 0.0)
+        ss << "  (" << std::setprecision(2) << (genericMed / med) << "x vs generic)";
+      if (!slot.note.empty())
+        ss << "  [" << slot.note << "]";
+      ss << "\n";
+      if (detail)
+        ss << "  runs " << slot.runs[0] << " / " << slot.runs[1] << " / " << slot.runs[2] << "  min " << best
+           << "\n";
+    };
+
+    std::ostringstream ss;
+    ss << std::fixed << std::setprecision(2);
+    ss << "buf " << kBufferSize << " @ " << sampleRate << " Hz, " << kSeconds << " s/pass\n";
+    ss << "interleaved " << kTimedRounds << " rounds, slim=" << slim << "\n\n";
+    fmtLine(slots[0], ss, false);
+    fmtLine(slots[1], ss, false);
+    fmtLine(slots[2], ss, false);
+    if (ir)
+      ss << "\nIR (" << irEngine << ", " << irTaps << " taps): " << irMs << " ms  RTF " << (audioMs / irMs) << "x\n";
+    else
+      ss << "\nIR: (none loaded)\n";
+
+    // Detailed runs for Console / shared file (dialog stays short on iPhone).
+    std::ostringstream detail;
+    detail << std::fixed << std::setprecision(2);
+    detail << "[NAM amp/IR bench]\n" << ss.str() << "\nper-round:\n";
+    fmtLine(slots[0], detail, true);
+    fmtLine(slots[1], detail, true);
+    fmtLine(slots[2], detail, true);
+    const std::string detailMsg = detail.str();
+    std::cout << detailMsg << std::flush;
+    {
+      const char* home = std::getenv("HOME");
+      if (home && home[0])
+      {
+        std::error_code ec;
+        const auto dir = std::filesystem::path(home) / "Library" / "Caches" / "NAMPersisted";
+        std::filesystem::create_directories(dir, ec);
+        const auto out = dir / "last_amp_ir_bench.txt";
+        std::ofstream ofs(out);
+        if (ofs)
+          ofs << detailMsg;
+      }
+    }
+
+    const std::string msg = ss.str();
+    _ShowMessageBox(GetUI(), msg.c_str(), "Amp/IR Bench", kMB_OK);
+  }
+  catch (const std::exception& e)
+  {
+    _ShowMessageBox(GetUI(), e.what(), "Amp/IR Bench failed", kMB_OK);
+  }
+}
+
 // Private methods ============================================================
 
 void NeuralAmpModeler::_AllocateIOPointers(const size_t nChans)
@@ -768,7 +1067,8 @@ std::string NeuralAmpModeler::_StageModel(const WDL_String& modelPath)
       slimmable->SetSlimmableSize(GetParam(kSlim)->Value());
     }
     mStagedModel = std::move(temp);
-    mNAMPath = modelPath;
+    // Persist under the app container so later reload/bench still works on iOS.
+    mNAMPath.Set(PersistCopyUnderHomeCaches(dspPath).c_str());
     SendControlMsgFromDelegate(kCtrlTagModelFileBrowser, kMsgTagLoadedModel, mNAMPath.GetLength(), mNAMPath.Get());
   }
   catch (std::runtime_error& e)
@@ -794,9 +1094,10 @@ dsp::wav::LoadReturnCode NeuralAmpModeler::_StageIR(const WDL_String& irPath)
   WDL_String previousIRPath = mIRPath;
   const double sampleRate = GetSampleRate();
   dsp::wav::LoadReturnCode wavState = dsp::wav::LoadReturnCode::ERROR_OTHER;
+  std::filesystem::path irPathU8;
   try
   {
-    auto irPathU8 = std::filesystem::u8path(irPath.Get());
+    irPathU8 = std::filesystem::u8path(irPath.Get());
     mStagedIR = std::make_unique<dsp::ImpulseResponse>(irPathU8.string().c_str(), sampleRate);
     wavState = mStagedIR->GetWavState();
   }
@@ -809,7 +1110,7 @@ dsp::wav::LoadReturnCode NeuralAmpModeler::_StageIR(const WDL_String& irPath)
 
   if (wavState == dsp::wav::LoadReturnCode::SUCCESS)
   {
-    mIRPath = irPath;
+    mIRPath.Set(PersistCopyUnderHomeCaches(irPathU8).c_str());
     SendControlMsgFromDelegate(kCtrlTagIRFileBrowser, kMsgTagLoadedIR, mIRPath.GetLength(), mIRPath.Get());
   }
   else

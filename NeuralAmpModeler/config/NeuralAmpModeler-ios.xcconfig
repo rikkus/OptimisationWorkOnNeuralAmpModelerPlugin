@@ -22,7 +22,7 @@ EXTRA_LNK_FLAGS = -framework Metal -framework MetalKit -framework Accelerate//$(
 //------------------------------
 // PREPROCESSOR MACROS
 
-EXTRA_ALL_DEFS = OBJC_PREFIX=vNeuralAmpModeler IGRAPHICS_NANOVG IGRAPHICS_METAL GRAYED_ALPHA=0.5f NAM_ENABLE_A2_FAST NAM_ENABLE_FUSED
+EXTRA_ALL_DEFS = OBJC_PREFIX=vNeuralAmpModeler IGRAPHICS_NANOVG IGRAPHICS_METAL GRAYED_ALPHA=0.5f NAM_ENABLE_A2_FAST NAM_ENABLE_FUSED NAM_ENABLE_SME2
 //EXTRA_DEBUG_DEFS =
 //EXTRA_RELEASE_DEFS =
 //EXTRA_TRACER_DEFS =
@@ -35,7 +35,10 @@ PROFILE = NO //NO, YES - enable this if you want to use instruments to profile a
 
 // GCC optimization level -
 // None: [-O0] Fast: [-O, -O1] Faster:[-O2] Fastest: [-O3] Fastest, smallest: Optimize for size. [-Os]
+// NOTE: RELEASE_OPTIMIZE alone is not consumed by Xcode; iOS Release defaults to -Os,
+// which kneecaps the register-tiled fused NEON kernels (generic Eigen then "wins").
 RELEASE_OPTIMIZE = 3 //0,1,2,3,s
+GCC_OPTIMIZATION_LEVEL = 3
 
 //------------------------------
 // DEBUG BUILD OPTIONS
@@ -52,4 +55,4 @@ GCC_INCREASE_PRECOMPILED_HEADER_SHARING = NO
 // Flags to pass to compiler for all builds
 GCC_CFLAGS = -Wno-write-strings
 
-ENABLE_BITCODE = YES
+ENABLE_BITCODE = NO

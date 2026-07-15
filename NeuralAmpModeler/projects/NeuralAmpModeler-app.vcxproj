@@ -321,6 +321,7 @@
     <ClInclude Include="..\..\iPlug2\IPlug\IPlug_include_in_plug_src.h" />
     <ClInclude Include="..\..\AudioDSPTools\dsp\dsp.h" />
     <ClInclude Include="..\..\AudioDSPTools\dsp\ImpulseResponse.h" />
+    <ClInclude Include="..\..\AudioDSPTools\dsp\PartitionedConvolution.h" />
     <ClInclude Include="..\..\AudioDSPTools\dsp\NoiseGate.h" />
     <ClInclude Include="..\..\AudioDSPTools\dsp\RecursiveLinearFilter.h" />
     <ClInclude Include="..\..\AudioDSPTools\dsp\Resample.h" />
@@ -394,6 +395,7 @@
     <ClCompile Include="..\..\iPlug2\IPlug\IPlugTimer.cpp" />
     <ClCompile Include="..\..\AudioDSPTools\dsp\dsp.cpp" />
     <ClCompile Include="..\..\AudioDSPTools\dsp\ImpulseResponse.cpp" />
+    <ClCompile Include="..\..\AudioDSPTools\dsp\PartitionedConvolution.cpp" />
     <ClCompile Include="..\..\AudioDSPTools\dsp\NoiseGate.cpp" />
     <ClCompile Include="..\..\AudioDSPTools\dsp\RecursiveLinearFilter.cpp" />
     <ClCompile Include="..\..\AudioDSPTools\dsp\wav.cpp" />

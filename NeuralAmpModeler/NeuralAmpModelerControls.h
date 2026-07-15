@@ -808,6 +808,16 @@ public:
     AddNamedChildControl(new ModelInfoControl(modelInfoArea, leftStyle), mControlNames.modelInfo);
     AddNamedChildControl(new AboutControl(aboutArea, leftStyle, leftText), mControlNames.about);
 
+    // Offline amp ± IR RTF microbench (same protocol as tools/bench_amp_ir).
+    {
+      const auto benchArea = GetRECT().GetPadded(-pad).GetFromBottom(36.0f).GetFromLeft(halfWidth).GetMidVPadded(14.0f);
+      auto benchAction = [](IControl* pCaller) {
+        static_cast<PLUG_CLASS_NAME*>(pCaller->GetDelegate())->RunAmpIrBenchFromUI();
+      };
+      AddNamedChildControl(new IVButtonControl(benchArea, benchAction, "Bench amp/IR", leftStyle.WithDrawFrame(true)),
+                           mControlNames.bench);
+    }
+
     auto closeAction = [&](IControl* pCaller) {
       static_cast<NAMSettingsPageControl*>(pCaller->GetParent())->HideAnimated(true);
     };
@@ -840,6 +850,7 @@ private:
   {
     const std::string about = "About";
     const std::string bitmap = "Bitmap";
+    const std::string bench = "BenchAmpIR";
     const std::string calibrateInput = "CalibrateInput";
     const std::string close = "Close";
     const std::string inputCalibrationLevel = "InputCalibrationLevel";

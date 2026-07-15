@@ -36,6 +36,8 @@
 		4FBDC95329FFF143004FF203 /* ImpulseResponse.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC93929FFF143004FF203 /* ImpulseResponse.cpp */; };
 		4FBDC95429FFF143004FF203 /* RecursiveLinearFilter.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FBDC93A29FFF143004FF203 /* RecursiveLinearFilter.h */; };
 		4FBDC95529FFF143004FF203 /* ImpulseResponse.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FBDC93B29FFF143004FF203 /* ImpulseResponse.h */; };
+		PC1FIR02129FFF143004FF203 /* PartitionedConvolution.cpp in Sources */ = {isa = PBXBuildFile; fileRef = PC1FIR01129FFF143004FF203 /* PartitionedConvolution.cpp */; };
+		PC1FIR02229FFF143004FF203 /* PartitionedConvolution.h in Headers */ = {isa = PBXBuildFile; fileRef = PC1FIR01229FFF143004FF203 /* PartitionedConvolution.h */; };
 		4FBDC95629FFF143004FF203 /* dsp.h in Headers */ = {isa = PBXBuildFile; fileRef = 4FBDC93C29FFF143004FF203 /* dsp.h */; };
 		4FBDC95729FFF143004FF203 /* wav.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC93D29FFF143004FF203 /* wav.cpp */; };
 		4FBDC95829FFF143004FF203 /* util.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC93F29FFF143004FF203 /* util.cpp */; };
@@ -53,7 +55,9 @@
 		4FBDC96429FFF143004FF203 /* model.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC94B29FFF143004FF203 /* model.cpp */; };
 		4FBDC98029FFF143004FF203 /* slimmable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97E29FFF143004FF203 /* slimmable.cpp */; };
 		4FBDC980A2FA5701004FF203 /* a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97EA2FA5701004FF203 /* a2_fast.cpp */; };
-		4FBDC980A2FA5701004FF203 /* fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97EA2FA5701004FF203 /* fused.cpp */; };
+		4FBDC980FUS5701004FF203 /* fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97EFUS5701004FF203 /* fused.cpp */; };
+		4FBDC980SME5701004FF203 /* fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97ESME5701004FF203 /* fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
+		4FBDC980ENG5701004FF203 /* engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97EENG5701004FF203 /* engine_prefer.cpp */; };
 		4FBDC98129FFF143004FF203 /* container.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97F29FFF143004FF203 /* container.cpp */; };
 		4FBDC96529FFF143004FF203 /* get_dsp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC94C29FFF143004FF203 /* get_dsp.cpp */; };
 		4FBDC97729FFF143004FF203 /* conv1d.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4FBDC97029FFF143004FF203 /* conv1d.cpp */; };
@@ -92,6 +96,7 @@
 		4FDF6D792267CE540007B686 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FDF6D742267CE540007B686 /* main.m */; };
 		4FDF6D7B2267CE540007B686 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FDF6D752267CE540007B686 /* AppDelegate.m */; };
 		4FDF6D7F2267CEBA0007B686 /* IPlugAUPlayer.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4FDF6D7D2267CEBA0007B686 /* IPlugAUPlayer.mm */; };
+		SCNEDLG0229FFF143004FF203 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = SCNEDLG0129FFF143004FF203 /* SceneDelegate.m */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
 		4FE0DEE829A183B700DDBCC8 /* NeuralAmpModelerAU.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FC6982F293BA47F0076EC33 /* NeuralAmpModelerAU.framework */; };
 		4FE0DEF029A2E0F100DDBCC8 /* IPlugAUViewController.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4FFF105A20A0E57100D3092F /* IPlugAUViewController.mm */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
 		91236D811B08F59300734C5E /* NeuralAmpModelerAppExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 91236D771B08F59300734C5E /* NeuralAmpModelerAppExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -163,6 +168,8 @@
 		4F2020F620A1B2B500F22200 /* scripts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = scripts; path = ../scripts; sourceTree = "<group>"; };
 		4F2602DB2269F79200C7E97E /* tex */ = {isa = PBXFileReference; lastKnownFileType = folder; name = tex; path = ../resources/tex; sourceTree = "<group>"; };
 		4F3E0F6420A0BC1C00A9C2BE /* NeuralAmpModeler-iOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "NeuralAmpModeler-iOS-Info.plist"; path = "../resources/NeuralAmpModeler-iOS-Info.plist"; sourceTree = "<group>"; };
+		SCNEDLG0029FFF143004FF203 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = ../resources/SceneDelegate.h; sourceTree = "<group>"; };
+		SCNEDLG0129FFF143004FF203 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SceneDelegate.m; path = ../resources/SceneDelegate.m; sourceTree = "<group>"; };
 		4F3E0F6520A0BC4000A9C2BE /* NeuralAmpModeler-iOS-AUv3-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "NeuralAmpModeler-iOS-AUv3-Info.plist"; path = "../resources/NeuralAmpModeler-iOS-AUv3-Info.plist"; sourceTree = "<group>"; };
 		4F3E0F6720A0BC5B00A9C2BE /* NeuralAmpModeler-iOS.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = "NeuralAmpModeler-iOS.storyboard"; path = "../resources/NeuralAmpModeler-iOS.storyboard"; sourceTree = "<group>"; };
 		4F3E0F6820A0BCAF00A9C2BE /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = ../resources/Images.xcassets; sourceTree = "<group>"; };
@@ -283,6 +290,8 @@
 		4FBDC93929FFF143004FF203 /* ImpulseResponse.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = ImpulseResponse.cpp; sourceTree = "<group>"; };
 		4FBDC93A29FFF143004FF203 /* RecursiveLinearFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RecursiveLinearFilter.h; sourceTree = "<group>"; };
 		4FBDC93B29FFF143004FF203 /* ImpulseResponse.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ImpulseResponse.h; sourceTree = "<group>"; };
+		PC1FIR01129FFF143004FF203 /* PartitionedConvolution.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = PartitionedConvolution.cpp; sourceTree = "<group>"; };
+		PC1FIR01229FFF143004FF203 /* PartitionedConvolution.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = PartitionedConvolution.h; sourceTree = "<group>"; };
 		4FBDC93C29FFF143004FF203 /* dsp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = dsp.h; sourceTree = "<group>"; };
 		4FBDC93D29FFF143004FF203 /* wav.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wav.cpp; sourceTree = "<group>"; };
 		4FBDC93F29FFF143004FF203 /* util.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = util.cpp; sourceTree = "<group>"; };
@@ -307,7 +316,9 @@
 		4FBDC94B29FFF143004FF203 /* model.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/model.cpp; sourceTree = "<group>"; };
 		4FBDC97E29FFF143004FF203 /* slimmable.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/slimmable.cpp; sourceTree = "<group>"; };
 		4FBDC97EA2FA5701004FF203 /* a2_fast.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/a2_fast.cpp; sourceTree = "<group>"; };
-		4FBDC97EA2FA5701004FF203 /* fused.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused.cpp; sourceTree = "<group>"; };
+		4FBDC97EFUS5701004FF203 /* fused.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused.cpp; sourceTree = "<group>"; };
+		4FBDC97ESME5701004FF203 /* fused_sme2.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused_sme2.cpp; sourceTree = "<group>"; };
+		4FBDC97EENG5701004FF203 /* engine_prefer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/engine_prefer.cpp; sourceTree = "<group>"; };
 		4FBDC97F29FFF143004FF203 /* container.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = container.cpp; sourceTree = "<group>"; };
 		4FBDC94C29FFF143004FF203 /* get_dsp.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = get_dsp.cpp; sourceTree = "<group>"; };
 		4FC46E58231440C8000045E7 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = web; path = ../resources/web; sourceTree = "<group>"; };
@@ -647,6 +658,8 @@
 				4F3E0F6720A0BC5B00A9C2BE /* NeuralAmpModeler-iOS.storyboard */,
 				4FB2269620A0D3A800614769 /* NeuralAmpModeler-iOS-LaunchScreen.storyboard */,
 				4F10E7BF20B17EDB00F5B09B /* NeuralAmpModeler-iOS-MainInterface.storyboard */,
+				SCNEDLG0029FFF143004FF203 /* SceneDelegate.h */,
+				SCNEDLG0129FFF143004FF203 /* SceneDelegate.m */,
 				4F3E0F6420A0BC1C00A9C2BE /* NeuralAmpModeler-iOS-Info.plist */,
 				4F3E0F6520A0BC4000A9C2BE /* NeuralAmpModeler-iOS-AUv3-Info.plist */,
 				4FA61F7A22E89A2700A92C58 /* NeuralAmpModeler-iOS-AUv3Framework-Info.plist */,
@@ -664,6 +677,8 @@
 				4FBDC93C29FFF143004FF203 /* dsp.h */,
 				4FBDC93929FFF143004FF203 /* ImpulseResponse.cpp */,
 				4FBDC93B29FFF143004FF203 /* ImpulseResponse.h */,
+				PC1FIR01129FFF143004FF203 /* PartitionedConvolution.cpp */,
+				PC1FIR01229FFF143004FF203 /* PartitionedConvolution.h */,
 				4FBDC93829FFF143004FF203 /* NoiseGate.cpp */,
 				4FBDC93629FFF143004FF203 /* NoiseGate.h */,
 				4FBDC93429FFF143004FF203 /* RecursiveLinearFilter.cpp */,
@@ -695,7 +710,9 @@
 				4FBDC94B29FFF143004FF203 /* model.cpp */,
 				4FBDC97E29FFF143004FF203 /* slimmable.cpp */,
 				4FBDC97EA2FA5701004FF203 /* a2_fast.cpp */,
-				4FBDC97EA2FA5701004FF203 /* fused.cpp */,
+				4FBDC97EFUS5701004FF203 /* fused.cpp */,
+				4FBDC97ESME5701004FF203 /* fused_sme2.cpp */,
+				4FBDC97EENG5701004FF203 /* engine_prefer.cpp */,
 				4FBDC97F29FFF143004FF203 /* container.cpp */,
 				4FBDC94529FFF143004FF203 /* model.h */,
 				4FBDC97029FFF143004FF203 /* conv1d.cpp */,
@@ -882,6 +899,7 @@
 				4FBDC95429FFF143004FF203 /* RecursiveLinearFilter.h in Headers */,
 				4FBDC95C29FFF143004FF203 /* lstm.h in Headers */,
 				4FBDC95529FFF143004FF203 /* ImpulseResponse.h in Headers */,
+				PC1FIR02229FFF143004FF203 /* PartitionedConvolution.h in Headers */,
 				4FBDC95029FFF143004FF203 /* NoiseGate.h in Headers */,
 				4FBDC96129FFF143004FF203 /* dsp.h in Headers */,
 				AAB7BBB92CC4B8D6000B8B6E /* get_dsp.h in Headers */,
@@ -1099,8 +1117,11 @@
 				4FBDC96429FFF143004FF203 /* model.cpp in Sources */,
 				4FBDC98029FFF143004FF203 /* slimmable.cpp in Sources */,
 				4FBDC980A2FA5701004FF203 /* a2_fast.cpp in Sources */,
-				4FBDC980A2FA5701004FF203 /* fused.cpp in Sources */,
+				4FBDC980FUS5701004FF203 /* fused.cpp in Sources */,
+				4FBDC980SME5701004FF203 /* fused_sme2.cpp in Sources */,
+				4FBDC980ENG5701004FF203 /* engine_prefer.cpp in Sources */,
 				4FBDC98129FFF143004FF203 /* container.cpp in Sources */,
+				PC1FIR02129FFF143004FF203 /* PartitionedConvolution.cpp in Sources */,
 				4FBDC97729FFF143004FF203 /* conv1d.cpp in Sources */,
 				4FBDC97929FFF143004FF203 /* ring_buffer.cpp in Sources */,
 				4FC6984C293BA6010076EC33 /* IGraphicsCoreText.mm in Sources */,
@@ -1116,7 +1137,6 @@
 				4FBDC95329FFF143004FF203 /* ImpulseResponse.cpp in Sources */,
 				4FC69843293BA5C50076EC33 /* IPlugParameter.cpp in Sources */,
 				4FC69844293BA5C50076EC33 /* IPlugTimer.cpp in Sources */,
-				AA8CA7772A452EF500F5BEF0 /* resample.cpp in Sources */,
 				4FC69845293BA5C50076EC33 /* IPlugPaths.mm in Sources */,
 				4FBDC96329FFF143004FF203 /* activations.cpp in Sources */,
 				4FC69847293BA5F90076EC33 /* IPopupMenuControl.cpp in Sources */,
@@ -1131,6 +1151,7 @@
 				4FDF6D7F2267CEBA0007B686 /* IPlugAUPlayer.mm in Sources */,
 				AA341E2C2B9E5A650069C260 /* ToneStack.cpp in Sources */,
 				4FDF6D7B2267CE540007B686 /* AppDelegate.m in Sources */,
+				SCNEDLG0229FFF143004FF203 /* SceneDelegate.m in Sources */,
 				4FDF6D772267CE540007B686 /* AppViewController.mm in Sources */,
 				4FDF6D792267CE540007B686 /* main.m in Sources */,
 			);
@@ -1214,7 +1235,7 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler.AUv3Framework;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler.AUv3Framework;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1273,7 +1294,7 @@
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler.AUv3Framework;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler.AUv3Framework;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1329,7 +1350,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler;
 				PRODUCT_NAME = NeuralAmpModeler;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1379,7 +1400,7 @@
 					"@executable_path/Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler;
 				PRODUCT_NAME = NeuralAmpModeler;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -1433,7 +1454,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler.AUv3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler.AUv3;
 				PRODUCT_NAME = NeuralAmpModelerAppExtension;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1482,7 +1503,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = com.StevenAtkinson.NeuralAmpModeler.AUv3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rikkus.NeuralAmpModeler.AUv3;
 				PRODUCT_NAME = NeuralAmpModelerAppExtension;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

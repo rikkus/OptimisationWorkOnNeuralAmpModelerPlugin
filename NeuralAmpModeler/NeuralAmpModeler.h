@@ -212,6 +212,10 @@ public:
   void OnParamChangeUI(int paramIdx, iplug::EParamSource source) override;
   bool OnMessage(int msgTag, int ctrlTag, int dataSize, const void* pData) override;
 
+  // Offline amp ± IR RTF microbench. Prefers reloading from persisted paths;
+  // falls back to the live model/IR if the Files URL is no longer readable (iOS).
+  void RunAmpIrBenchFromUI();
+
 private:
   // Allocates mInputPointers and mOutputPointers
   void _AllocateIOPointers(const size_t nChans);

@@ -1,6 +1,6 @@
 // this is used for macOS Developer ID / Appstore code-signing
 CERTIFICATE_ID = Oliver Larkin
-DEVELOPMENT_TEAM = 686EDA2T8T // log in to developer.apple.com and see the end of the URL e.g. https://developer.apple.com/account/#/overview/686EDA2T8T
+DEVELOPMENT_TEAM = CW7QBC95TL // Rik Hemsley (personal team); override if building under another Apple ID
 
 // Which compiler to use
 COMPILER = com.apple.compilers.llvm.clang.1_0
@@ -16,7 +16,7 @@ CLANG_WARN_DOCUMENTATION_COMMENTS = NO
 CLANG_ENABLE_OBJC_WEAK = YES
 
 // the minimum OS to support
-IPHONEOS_DEPLOYMENT_TARGET = 14
+IPHONEOS_DEPLOYMENT_TARGET = 15
 
 SHARED_PRECOMPS_DIR = $(TARGET_BUILD_DIR)/PCH
 
