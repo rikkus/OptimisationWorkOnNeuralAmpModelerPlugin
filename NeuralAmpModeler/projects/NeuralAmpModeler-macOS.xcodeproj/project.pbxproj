@@ -497,21 +497,13 @@
 		C2F05ED172D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE182D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
 		C2F05ED182D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
-		C2SME2E112D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF112D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E122D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF122D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E132D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF132D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E142D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF142D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E152D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF152D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E162D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF162D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E172D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF172D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
-		C2SME2E182D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */; settings = {COMPILER_FLAGS = "-march=armv8.2-a+sme2"; }; };
 		C2ENGPF182D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */; };
 /* End PBXBuildFile section */
 
@@ -1081,9 +1073,7 @@
 		B8EA6B932203868500D23A86 /* IPlugVST3_Common.h */ = {isa = PBXFileReference; indentWidth = 2; lastKnownFileType = sourcecode.c.h; name = IPlugVST3_Common.h; path = ../../iPlug2/IPlug/VST3/IPlugVST3_Common.h; sourceTree = "<group>"; tabWidth = 2; };
 		C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/a2_fast.cpp; sourceTree = "<group>"; };
 		C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused.cpp; sourceTree = "<group>"; };
-		C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused_sme2.cpp; sourceTree = "<group>"; };
 		C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/engine_prefer.cpp; sourceTree = "<group>"; };
-		C2SME2H012D0000110027AB66 /* wavenet/fused_sme2.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/fused_sme2.h; sourceTree = "<group>"; };
 		C2ENGPFH012D0000110027AB66 /* wavenet/engine_prefer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/engine_prefer.h; sourceTree = "<group>"; };
 		C2A2FAE022D0000110027AB66 /* wavenet/a2_fast.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/a2_fast.h; sourceTree = "<group>"; };
 		C2F05ED022D0000110027AB66 /* wavenet/fused.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/fused.h; sourceTree = "<group>"; };
@@ -1355,9 +1345,7 @@
 				4F2FB1522A0047420027AB66 /* wavenet/model.cpp */,
 				C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */,
 				C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */,
-				C2SME2E012D0000110027AB66 /* wavenet/fused_sme2.cpp */,
 				C2ENGPFE012D0000110027AB66 /* wavenet/engine_prefer.cpp */,
-				C2SME2H012D0000110027AB66 /* wavenet/fused_sme2.h */,
 				C2ENGPFH012D0000110027AB66 /* wavenet/engine_prefer.h */,
 				C2A2FAE022D0000110027AB66 /* wavenet/a2_fast.h */,
 				C2F05ED022D0000110027AB66 /* wavenet/fused.h */,
@@ -2623,7 +2611,6 @@
 				B1D2F7072D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE112D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED112D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E112D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF112D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0122CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1CF2A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2666,7 +2653,6 @@
 				B1D2F7042D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE122D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED122D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E122D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF122D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0132CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D02A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2712,7 +2698,6 @@
 				B1D2F7092D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE132D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED132D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E132D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF132D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0142CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D12A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2784,7 +2769,6 @@
 				B1D2F7082D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE142D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED142D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E142D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF142D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0152CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D22A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2824,7 +2808,6 @@
 				B1D2F7032D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE152D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED152D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E152D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF152D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0162CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D32A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2910,7 +2893,6 @@
 				B1D2F7052D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE162D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED162D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E162D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF162D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0172CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D42A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -2972,7 +2954,6 @@
 				B1D2F7012D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE172D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED172D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E172D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF172D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0182CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D52A0047430027AB66 /* conv1d.cpp in Sources */,
@@ -3053,7 +3034,6 @@
 				B1D2F7062D0000020027AB66 /* wavenet/slimmable.cpp in Sources */,
 				C2A2FAE182D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */,
 				C2F05ED182D0000120027AB66 /* wavenet/fused.cpp in Sources */,
-				C2SME2E182D0000120027AB66 /* wavenet/fused_sme2.cpp in Sources */,
 				C2ENGPF182D0000120027AB66 /* wavenet/engine_prefer.cpp in Sources */,
 				AAB7E0192CC4B8C6000B8B6E /* container.cpp in Sources */,
 				4F2FB1D62A0047430027AB66 /* conv1d.cpp in Sources */,

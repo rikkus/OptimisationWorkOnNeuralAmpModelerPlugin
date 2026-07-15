@@ -15,9 +15,6 @@
 #include "../NeuralAmpModelerCore/NAM/activations.h"
 #include "../NeuralAmpModelerCore/NAM/get_dsp.h"
 #include "../NeuralAmpModelerCore/NAM/wavenet/engine_prefer.h"
-#if defined(NAM_ENABLE_FUSED) && defined(NAM_ENABLE_SME2)
-  #include "../NeuralAmpModelerCore/NAM/wavenet/fused_sme2.h"
-#endif
 // clang-format off
 // These includes need to happen in this order or else the latter won't know
 // a bunch of stuff.
@@ -727,10 +724,9 @@ void NeuralAmpModeler::RunAmpIrBenchFromUI()
       std::string note;
     };
 
-    EngineSlot slots[3] = {
+    EngineSlot slots[2] = {
       {nam::wavenet::EnginePrefer::Generic, "generic", nullptr, {}, false, {}},
       {nam::wavenet::EnginePrefer::FusedNeon, "fused NEON", nullptr, {}, false, {}},
-      {nam::wavenet::EnginePrefer::FusedSme2, "fused SME2", nullptr, {}, false, {}},
     };
 
     for (auto& slot : slots)
@@ -750,14 +746,6 @@ void NeuralAmpModeler::RunAmpIrBenchFromUI()
         for (int i = 0; i < kWarmupBuffers; i++)
           slot.model->process(&inPtr, &outPtr, static_cast<int>(kBufferSize));
         slot.ok = true;
-        if (slot.prefer == nam::wavenet::EnginePrefer::FusedSme2)
-        {
-#if defined(NAM_ENABLE_FUSED) && defined(NAM_ENABLE_SME2)
-          slot.note = nam::wavenet::fused::sme2_available() ? "SME2 CM" : "SME2 n/a → NEON";
-#else
-          slot.note = "SME2 not built";
-#endif
-        }
       }
       catch (const std::exception& e)
       {
@@ -768,12 +756,12 @@ void NeuralAmpModeler::RunAmpIrBenchFromUI()
     }
 
     // Interleave engines each round (rotate start) so thermal/DVFS hits all paths equally.
-    // Sequential "all generic, then all NEON, then all SME2" made the first look best.
+    constexpr int kNumEngines = 2;
     for (int round = 0; round < kTimedRounds; round++)
     {
-      for (int k = 0; k < 3; k++)
+      for (int k = 0; k < kNumEngines; k++)
       {
-        EngineSlot& slot = slots[(round + k) % 3];
+        EngineSlot& slot = slots[(round + k) % kNumEngines];
         if (!slot.ok || !slot.model)
           continue;
         // Brief warmup after switching engines (pipeline / cache).
@@ -837,7 +825,6 @@ void NeuralAmpModeler::RunAmpIrBenchFromUI()
     ss << "interleaved " << kTimedRounds << " rounds, slim=" << slim << "\n\n";
     fmtLine(slots[0], ss, false);
     fmtLine(slots[1], ss, false);
-    fmtLine(slots[2], ss, false);
     if (ir)
       ss << "\nIR (" << irEngine << ", " << irTaps << " taps): " << irMs << " ms  RTF " << (audioMs / irMs) << "x\n";
     else
@@ -849,7 +836,6 @@ void NeuralAmpModeler::RunAmpIrBenchFromUI()
     detail << "[NAM amp/IR bench]\n" << ss.str() << "\nper-round:\n";
     fmtLine(slots[0], detail, true);
     fmtLine(slots[1], detail, true);
-    fmtLine(slots[2], detail, true);
     const std::string detailMsg = detail.str();
     std::cout << detailMsg << std::flush;
     {
