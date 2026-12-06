@@ -1,0 +1,525 @@
+diff --git a/dsp/ImpulseResponse.cpp b/dsp/ImpulseResponse.cpp
+index 6850f53..e861248 100644
+--- a/dsp/ImpulseResponse.cpp
++++ b/dsp/ImpulseResponse.cpp
+@@ -10,9 +10,15 @@
+ 
+ #include "ImpulseResponse.h"
+ 
+-dsp::ImpulseResponse::ImpulseResponse(const char* fileName, const double sampleRate)
++#include <cmath>
++#include <cstring>
++#include <sstream>
++
++dsp::ImpulseResponse::ImpulseResponse(const char* fileName, const double sampleRate,
++                                      ConvolutionImplementation implementation)
+ : mWavState(dsp::wav::LoadReturnCode::ERROR_OTHER)
+ , mSampleRate(sampleRate)
++, mRequestedImplementation(implementation)
+ {
+   // Try to load the WAV
+   this->mWavState = dsp::wav::Load(fileName, this->mRawAudio, this->mRawAudioSampleRate);
+@@ -26,9 +32,11 @@ dsp::ImpulseResponse::ImpulseResponse(const char* fileName, const double sampleR
+     this->_SetWeights();
+ }
+ 
+-dsp::ImpulseResponse::ImpulseResponse(const IRData& irData, const double sampleRate)
++dsp::ImpulseResponse::ImpulseResponse(const IRData& irData, const double sampleRate,
++                                      ConvolutionImplementation implementation)
+ : mWavState(dsp::wav::LoadReturnCode::SUCCESS)
+ , mSampleRate(sampleRate)
++, mRequestedImplementation(implementation)
+ {
+   this->mRawAudio = irData.mRawAudio;
+   this->mRawAudioSampleRate = irData.mRawAudioSampleRate;
+@@ -38,19 +46,35 @@ dsp::ImpulseResponse::ImpulseResponse(const IRData& irData, const double sampleR
+ double** dsp::ImpulseResponse::Process(double** inputs, const size_t numChannels, const size_t numFrames)
+ {
+   this->_PrepareBuffers(numChannels, numFrames);
+-  this->_UpdateHistory(inputs, numChannels, numFrames);
+ 
+-  for (size_t i = 0, j = this->mHistoryIndex - this->mHistoryRequired; i < numFrames; i++, j++)
++  if (!this->mConv || this->mConv->NumTaps() == 0)
+   {
+-    auto input = Eigen::Map<const Eigen::VectorXf>(&this->mHistory[j], this->mHistoryRequired + 1);
+-    this->mOutputs[0][i] = (double)this->mWeight.dot(input);
++    for (size_t c = 0; c < numChannels; c++)
++      for (size_t i = 0; i < numFrames; i++)
++        this->mOutputs[c][i] = 0.0;
++    return this->_GetPointers();
+   }
+-  // Copy out for more-than-mono.
++
++  if (this->mFloatIn.size() < numFrames)
++  {
++    this->mFloatIn.resize(numFrames);
++    this->mFloatOut.resize(numFrames);
++  }
++
++  if (numChannels < 1)
++    throw std::runtime_error("Zero channels?");
++
++  for (size_t i = 0; i < numFrames; i++)
++    this->mFloatIn[i] = (float)inputs[0][i];
++
++  this->mConv->Process(this->mFloatIn.data(), this->mFloatOut.data(), numFrames);
++
++  for (size_t i = 0; i < numFrames; i++)
++    this->mOutputs[0][i] = (double)this->mFloatOut[i];
+   for (size_t c = 1; c < numChannels; c++)
+     for (size_t i = 0; i < numFrames; i++)
+       this->mOutputs[c][i] = this->mOutputs[0][i];
+ 
+-  this->_AdvanceHistoryIndex(numFrames);
+   return this->_GetPointers();
+ }
+ 
+@@ -71,16 +95,22 @@ void dsp::ImpulseResponse::_SetWeights()
+     memcpy(padded.data() + 1, this->mRawAudio.data(), sizeof(float) * this->mRawAudio.size());
+     dsp::ResampleCubic<float>(padded, this->mRawAudioSampleRate, mSampleRate, 0.0, this->mResampled);
+   }
+-  // Simple implementation w/ no resample...
+   const size_t irLength = std::min(this->mResampled.size(), this->mMaxLength);
+-  this->mWeight.resize(irLength);
+   // Gain reduction.
+   // https://github.com/sdatkinson/NeuralAmpModelerPlugin/issues/100#issuecomment-1455273839
+   // Add sample rate-dependence
+   const float gain = pow(10, -18 * 0.05) * 48000 / mSampleRate;
+-  for (size_t i = 0, j = irLength - 1; i < irLength; i++, j--)
+-    this->mWeight[j] = gain * this->mResampled[i];
+-  this->mHistoryRequired = irLength - 1;
++  std::vector<float> impulse(irLength);
++  for (size_t i = 0; i < irLength; i++)
++    impulse[i] = gain * this->mResampled[i];
++
++  this->mConv = std::make_unique<PartitionedConvolution>();
++  this->mConv->SetKernel(impulse.data(), irLength, this->mRequestedImplementation);
++  // History base class kept for ABI/compatibility; conv owns its state.
++  this->mHistoryRequired = 0;
++  // Pre-size scratch so typical host block sizes don't allocate in Process.
++  this->mFloatIn.resize(4096);
++  this->mFloatOut.resize(4096);
+ }
+ 
+ dsp::ImpulseResponse::IRData dsp::ImpulseResponse::GetData()
+diff --git a/dsp/ImpulseResponse.h b/dsp/ImpulseResponse.h
+index fad1ee0..ac01d32 100644
+--- a/dsp/ImpulseResponse.h
++++ b/dsp/ImpulseResponse.h
+@@ -9,9 +9,11 @@
+ #pragma once
+ 
+ #include <filesystem>
++#include <memory>
+ 
+ #include <Eigen/Dense>
+ 
++#include "PartitionedConvolution.h"
+ #include "dsp.h"
+ #include "wav.h"
+ 
+@@ -21,14 +23,23 @@ class ImpulseResponse : public History
+ {
+ public:
+   struct IRData;
+-  ImpulseResponse(const char* fileName, const double sampleRate);
+-  ImpulseResponse(const IRData& irData, const double sampleRate);
++  ImpulseResponse(const char* fileName, const double sampleRate,
++                  ConvolutionImplementation implementation = ConvolutionImplementation::Auto);
++  ImpulseResponse(const IRData& irData, const double sampleRate,
++                  ConvolutionImplementation implementation = ConvolutionImplementation::Auto);
+   double** Process(double** inputs, const size_t numChannels, const size_t numFrames) override;
+   IRData GetData();
+   double GetSampleRate() const { return mSampleRate; };
+   // TODO states for the IR class
+   dsp::wav::LoadReturnCode GetWavState() const { return this->mWavState; };
+ 
++  ConvolutionImplementation GetRequestedImplementation() const { return mRequestedImplementation; }
++  ConvolutionImplementation GetActiveImplementation() const
++  {
++    return mConv ? mConv->GetActiveImplementation() : ConvolutionImplementation::Direct;
++  }
++  size_t GetNumTaps() const { return mConv ? mConv->NumTaps() : 0; }
++
+ private:
+   // Set the weights, given that the plugin is running at the provided sample
+   // rate.
+@@ -44,8 +55,11 @@ private:
+   double mSampleRate;
+ 
+   const size_t mMaxLength = 8192;
+-  // The weights
+-  Eigen::VectorXf mWeight;
++  ConvolutionImplementation mRequestedImplementation = ConvolutionImplementation::Auto;
++  std::unique_ptr<PartitionedConvolution> mConv;
++  // Scratch for float conversion of the current block (sized in Process).
++  std::vector<float> mFloatIn;
++  std::vector<float> mFloatOut;
+ };
+ 
+ struct dsp::ImpulseResponse::IRData
+diff --git a/dsp/PartitionedConvolution.cpp b/dsp/PartitionedConvolution.cpp
+new file mode 100644
+index 0000000..2769d78
+--- /dev/null
++++ b/dsp/PartitionedConvolution.cpp
+@@ -0,0 +1,279 @@
++#include "PartitionedConvolution.h"
++
++#include <algorithm>
++#include <cstring>
++
++namespace dsp
++{
++namespace
++{
++constexpr size_t kAutoDirectMaxTaps = 256;
++constexpr size_t kFftSmallBlock = 256;
++constexpr size_t kFftMediumBlock = 512;
++constexpr size_t kFftLargeBlock = 1024;
++
++size_t CeilDiv(size_t numerator, size_t denominator)
++{
++  return (numerator + denominator - 1) / denominator;
++}
++
++size_t ChooseFftBlockSize(size_t numTaps)
++{
++  if (numTaps <= 2048)
++    return kFftSmallBlock;
++  if (numTaps <= 8192)
++    return kFftMediumBlock;
++  return kFftLargeBlock;
++}
++} // namespace
++
++struct PartitionedConvolution::FftState
++{
++  using Complex = std::complex<float>;
++
++  Eigen::FFT<float> fft;
++  int block_size = 0;
++  int fft_size = 0;
++  int direct_taps = 0;
++  int num_partitions = 0;
++  int output_ring_size = 0;
++  long long sample_index = 0;
++
++  std::vector<std::vector<Complex>> kernel_spectra;
++  std::vector<float> input_time;
++  std::vector<std::vector<Complex>> input_spectra;
++  std::vector<float> output_ring;
++  int input_pos = 0;
++  int spectrum_write_index = 0;
++  std::vector<Complex> accumulator;
++  std::vector<float> ifft_time;
++
++  // History for the direct head only (oldest-first contiguous window).
++  std::vector<float> direct_history;
++  size_t direct_history_index = 0;
++};
++
++PartitionedConvolution::PartitionedConvolution() = default;
++PartitionedConvolution::~PartitionedConvolution() = default;
++
++void PartitionedConvolution::SetKernel(const float* coeffs, size_t numTaps, ConvolutionImplementation implementation)
++{
++  mRequested = implementation;
++  mNumTaps = numTaps;
++  mImpulse.assign(coeffs, coeffs + numTaps);
++  mWeight.resize(static_cast<Eigen::Index>(numTaps));
++  for (size_t i = 0; i < numTaps; i++)
++    mWeight(static_cast<Eigen::Index>(i)) = coeffs[numTaps - 1 - i];
++
++  mHistory.assign(numTaps > 0 ? numTaps : 1, 0.0f);
++  mHistoryIndex = 0;
++
++  _Configure();
++}
++
++void PartitionedConvolution::Reset()
++{
++  std::fill(mHistory.begin(), mHistory.end(), 0.0f);
++  mHistoryIndex = 0;
++  if (mFft)
++  {
++    auto& s = *mFft;
++    std::fill(s.input_time.begin(), s.input_time.end(), 0.0f);
++    for (auto& spec : s.input_spectra)
++      std::fill(spec.begin(), spec.end(), FftState::Complex{});
++    std::fill(s.output_ring.begin(), s.output_ring.end(), 0.0f);
++    s.input_pos = 0;
++    s.spectrum_write_index = 0;
++    s.sample_index = 0;
++    std::fill(s.direct_history.begin(), s.direct_history.end(), 0.0f);
++    s.direct_history_index = s.direct_taps > 0 ? static_cast<size_t>(s.direct_taps) : 0;
++  }
++}
++
++void PartitionedConvolution::_Configure()
++{
++  if (mRequested == ConvolutionImplementation::Direct)
++    mActive = ConvolutionImplementation::Direct;
++  else if (mRequested == ConvolutionImplementation::FFT)
++    mActive = ConvolutionImplementation::FFT;
++  else
++    mActive = mNumTaps <= kAutoDirectMaxTaps ? ConvolutionImplementation::Direct : ConvolutionImplementation::FFT;
++
++  if (mActive == ConvolutionImplementation::FFT)
++    _ConfigureFft();
++  else
++    mFft.reset();
++}
++
++void PartitionedConvolution::_ConfigureFft()
++{
++  mFft = std::make_unique<FftState>();
++  auto& s = *mFft;
++
++  const int numTaps = static_cast<int>(mNumTaps);
++  s.block_size = static_cast<int>(ChooseFftBlockSize(mNumTaps));
++  s.fft_size = 2 * s.block_size;
++  s.direct_taps = std::min(numTaps, s.block_size);
++  s.num_partitions = numTaps > s.direct_taps ? static_cast<int>(CeilDiv(static_cast<size_t>(numTaps - s.direct_taps),
++                                                                        static_cast<size_t>(s.block_size)))
++                                             : 0;
++  s.output_ring_size = 4 * s.block_size;
++  s.sample_index = 0;
++
++  mDirectWeight.resize(s.direct_taps);
++  for (int i = 0; i < s.direct_taps; i++)
++    mDirectWeight(i) = mImpulse[static_cast<size_t>(s.direct_taps - 1 - i)];
++
++  s.kernel_spectra.assign(static_cast<size_t>(s.num_partitions),
++                          std::vector<FftState::Complex>(static_cast<size_t>(s.fft_size)));
++  std::vector<float> kernel_time(static_cast<size_t>(s.fft_size), 0.0f);
++  for (int partition = 0; partition < s.num_partitions; partition++)
++  {
++    std::fill(kernel_time.begin(), kernel_time.end(), 0.0f);
++    const int start = s.direct_taps + partition * s.block_size;
++    const int partition_size = std::min(s.block_size, numTaps - start);
++    for (int i = 0; i < partition_size; i++)
++      kernel_time[static_cast<size_t>(i)] = mImpulse[static_cast<size_t>(start + i)];
++    s.fft.fwd(s.kernel_spectra[static_cast<size_t>(partition)].data(), kernel_time.data(), s.fft_size);
++  }
++
++  s.input_time.assign(static_cast<size_t>(s.fft_size), 0.0f);
++  s.input_spectra.assign(static_cast<size_t>(s.num_partitions),
++                         std::vector<FftState::Complex>(static_cast<size_t>(s.fft_size), FftState::Complex{}));
++  s.output_ring.assign(static_cast<size_t>(s.output_ring_size), 0.0f);
++  s.input_pos = 0;
++  s.spectrum_write_index = 0;
++  s.accumulator.assign(static_cast<size_t>(s.fft_size), FftState::Complex{});
++  s.ifft_time.assign(static_cast<size_t>(s.fft_size), 0.0f);
++
++  // Contiguous history window for direct head. Length = 2*direct_taps so we
++  // can rewind without copying every sample.
++  const size_t histCap = static_cast<size_t>(std::max(s.direct_taps * 2, s.direct_taps + 1));
++  s.direct_history.assign(histCap, 0.0f);
++  s.direct_history_index = static_cast<size_t>(s.direct_taps);
++
++  if (s.num_partitions > 0)
++  {
++    std::vector<FftState::Complex> warm_spectrum(static_cast<size_t>(s.fft_size));
++    std::vector<float> warm_time(static_cast<size_t>(s.fft_size), 0.0f);
++    s.fft.fwd(warm_spectrum.data(), warm_time.data(), s.fft_size);
++    s.fft.inv(warm_time.data(), warm_spectrum.data(), s.fft_size);
++  }
++}
++
++void PartitionedConvolution::Process(const float* input, float* output, size_t numFrames)
++{
++  if (mNumTaps == 0)
++  {
++    std::fill(output, output + numFrames, 0.0f);
++    return;
++  }
++  if (mActive == ConvolutionImplementation::FFT)
++    _ProcessFft(input, output, numFrames);
++  else
++    _ProcessDirect(input, output, numFrames);
++}
++
++void PartitionedConvolution::_ProcessDirect(const float* input, float* output, size_t numFrames)
++{
++  // Grow history mirror if needed (only when buffer exceeds tap count).
++  if (mHistory.size() < mNumTaps + numFrames)
++  {
++    std::vector<float> grown(mNumTaps + numFrames * 4, 0.0f);
++    if (mHistoryIndex >= mNumTaps)
++    {
++      std::memcpy(grown.data(), mHistory.data() + (mHistoryIndex - mNumTaps), mNumTaps * sizeof(float));
++    }
++    mHistory.swap(grown);
++    mHistoryIndex = mNumTaps;
++  }
++  if (mHistoryIndex + numFrames > mHistory.size())
++  {
++    std::memmove(mHistory.data(), mHistory.data() + (mHistoryIndex - mNumTaps), mNumTaps * sizeof(float));
++    mHistoryIndex = mNumTaps;
++  }
++
++  for (size_t i = 0; i < numFrames; i++)
++  {
++    mHistory[mHistoryIndex + i] = input[i];
++    auto input_vec =
++      Eigen::Map<const Eigen::VectorXf>(mHistory.data() + (mHistoryIndex + i + 1 - mNumTaps), static_cast<Eigen::Index>(mNumTaps));
++    output[i] = mWeight.dot(input_vec);
++  }
++  mHistoryIndex += numFrames;
++}
++
++void PartitionedConvolution::_ProcessFft(const float* input, float* output, size_t numFrames)
++{
++  auto& s = *mFft;
++  const int direct_taps = s.direct_taps;
++
++  for (size_t i = 0; i < numFrames; i++)
++  {
++    if (s.direct_history_index + 1 >= s.direct_history.size())
++    {
++      std::memmove(s.direct_history.data(), s.direct_history.data() + (s.direct_history_index - static_cast<size_t>(direct_taps)),
++                   static_cast<size_t>(direct_taps) * sizeof(float));
++      s.direct_history_index = static_cast<size_t>(direct_taps);
++    }
++    s.direct_history[s.direct_history_index] = input[i];
++
++    const int ring_index = static_cast<int>(s.sample_index % s.output_ring_size);
++    const float tail = s.output_ring[static_cast<size_t>(ring_index)];
++    s.output_ring[static_cast<size_t>(ring_index)] = 0.0f;
++
++    auto input_vec = Eigen::Map<const Eigen::VectorXf>(
++      s.direct_history.data() + (s.direct_history_index + 1 - static_cast<size_t>(direct_taps)), direct_taps);
++    output[i] = mDirectWeight.dot(input_vec) + tail;
++
++    s.direct_history_index++;
++
++    if (s.num_partitions > 0)
++    {
++      s.input_time[static_cast<size_t>(s.input_pos)] = input[i];
++      s.input_pos++;
++      if (s.input_pos == s.block_size)
++        _RunFftBlock();
++    }
++
++    s.sample_index++;
++  }
++}
++
++void PartitionedConvolution::_RunFftBlock()
++{
++  auto& s = *mFft;
++
++  auto& current_spectrum = s.input_spectra[static_cast<size_t>(s.spectrum_write_index)];
++  s.fft.fwd(current_spectrum.data(), s.input_time.data(), s.fft_size);
++
++  std::fill(s.accumulator.begin(), s.accumulator.end(), FftState::Complex{});
++  for (int partition = 0; partition < s.num_partitions; partition++)
++  {
++    int input_spectrum_index = s.spectrum_write_index - partition;
++    if (input_spectrum_index < 0)
++      input_spectrum_index += s.num_partitions;
++    const auto& input_spectrum = s.input_spectra[static_cast<size_t>(input_spectrum_index)];
++    const auto& kernel_spectrum = s.kernel_spectra[static_cast<size_t>(partition)];
++    for (int bin = 0; bin < s.fft_size; bin++)
++      s.accumulator[static_cast<size_t>(bin)] += input_spectrum[static_cast<size_t>(bin)] * kernel_spectrum[static_cast<size_t>(bin)];
++  }
++
++  s.fft.inv(s.ifft_time.data(), s.accumulator.data(), s.fft_size);
++
++  const long long block_start = s.sample_index - s.block_size + 1;
++  const long long output_start = block_start + s.direct_taps;
++  for (int i = 0; i < s.fft_size - 1; i++)
++  {
++    const int ring_index = static_cast<int>((output_start + i) % s.output_ring_size);
++    s.output_ring[static_cast<size_t>(ring_index)] += s.ifft_time[static_cast<size_t>(i)];
++  }
++
++  std::fill(s.input_time.begin(), s.input_time.begin() + s.block_size, 0.0f);
++  s.input_pos = 0;
++  s.spectrum_write_index++;
++  if (s.spectrum_write_index == s.num_partitions)
++    s.spectrum_write_index = 0;
++}
++
++} // namespace dsp
+diff --git a/dsp/PartitionedConvolution.h b/dsp/PartitionedConvolution.h
+new file mode 100644
+index 0000000..5845095
+--- /dev/null
++++ b/dsp/PartitionedConvolution.h
+@@ -0,0 +1,74 @@
++// Zero-latency partitioned FFT convolution (NAM Linear-style).
++// Used by ImpulseResponse for long cab IRs.
++
++#pragma once
++
++#include <complex>
++#include <cstddef>
++#include <memory>
++#include <vector>
++
++#include <Eigen/Dense>
++#include <unsupported/Eigen/FFT>
++
++namespace dsp
++{
++
++/// Selects the convolution engine.
++enum class ConvolutionImplementation
++{
++  Auto, ///< Direct if taps <= 256, else partitioned FFT.
++  Direct, ///< Per-sample FIR.
++  FFT ///< Zero-latency partitioned FFT.
++};
++
++/// Mono zero-latency convolution. Kernel taps are in natural order: index 0
++/// multiplies the current input sample (same convention as NAM Linear's
++/// impulse_response array).
++class PartitionedConvolution
++{
++public:
++  PartitionedConvolution();
++  ~PartitionedConvolution();
++  PartitionedConvolution(const PartitionedConvolution&) = delete;
++  PartitionedConvolution& operator=(const PartitionedConvolution&) = delete;
++
++  /// Configure from a natural-order impulse response. Allocates; not RT-safe.
++  void SetKernel(const float* coeffs, size_t numTaps,
++                 ConvolutionImplementation implementation = ConvolutionImplementation::Auto);
++
++  ConvolutionImplementation GetRequestedImplementation() const { return mRequested; }
++  ConvolutionImplementation GetActiveImplementation() const { return mActive; }
++  size_t NumTaps() const { return mNumTaps; }
++
++  /// Reset history / FFT delay state (keeps kernel).
++  void Reset();
++
++  /// Process mono float samples. No heap allocation when numFrames is stable
++  /// after SetKernel (Eigen FFT is warmed during ReadConfigure).
++  void Process(const float* input, float* output, size_t numFrames);
++
++private:
++  void _Configure();
++  void _ConfigureFft();
++  void _ProcessDirect(const float* input, float* output, size_t numFrames);
++  void _ProcessFft(const float* input, float* output, size_t numFrames);
++  void _RunFftBlock();
++
++  ConvolutionImplementation mRequested = ConvolutionImplementation::Auto;
++  ConvolutionImplementation mActive = ConvolutionImplementation::Direct;
++
++  size_t mNumTaps = 0;
++  std::vector<float> mImpulse; // natural order
++  Eigen::VectorXf mWeight; // reversed, for Direct
++  Eigen::VectorXf mDirectWeight; // reversed head, for FFT direct taps
++
++  // Direct-path input history (oldest at [0], current at end). Length = mNumTaps.
++  std::vector<float> mHistory;
++  size_t mHistoryIndex = 0;
++
++  struct FftState;
++  std::unique_ptr<FftState> mFft;
++};
++
++} // namespace dsp

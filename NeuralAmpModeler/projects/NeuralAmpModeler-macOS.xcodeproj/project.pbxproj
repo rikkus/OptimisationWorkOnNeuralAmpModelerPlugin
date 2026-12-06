@@ -473,20 +473,20 @@
 		B8E22A0C220268C4007CBF4C /* IPlugVST3_ProcessorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B8E22A0A220268C4007CBF4C /* IPlugVST3_ProcessorBase.cpp */; };
 		B8E22A0D220268C4007CBF4C /* IPlugVST3_ProcessorBase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B8E22A0A220268C4007CBF4C /* IPlugVST3_ProcessorBase.cpp */; };
 		C2A2FAE112D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED112D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE122D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED122D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE132D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED132D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE142D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED142D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE152D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED152D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE162D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED162D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE172D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
-		C2F05ED172D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2A2FAE182D0000120027AB66 /* wavenet/a2_fast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */; };
+		C2F05ED112D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED122D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED132D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED142D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED152D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED162D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
+		C2F05ED172D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 		C2F05ED182D0000120027AB66 /* wavenet/fused.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */; };
 /* End PBXBuildFile section */
 
@@ -1053,8 +1053,8 @@
 		B8E22A0B220268C4007CBF4C /* IPlugVST3_ProcessorBase.h */ = {isa = PBXFileReference; indentWidth = 2; lastKnownFileType = sourcecode.c.h; name = IPlugVST3_ProcessorBase.h; path = ../../iPlug2/IPlug/VST3/IPlugVST3_ProcessorBase.h; sourceTree = "<group>"; tabWidth = 2; };
 		B8EA6B932203868500D23A86 /* IPlugVST3_Common.h */ = {isa = PBXFileReference; indentWidth = 2; lastKnownFileType = sourcecode.c.h; name = IPlugVST3_Common.h; path = ../../iPlug2/IPlug/VST3/IPlugVST3_Common.h; sourceTree = "<group>"; tabWidth = 2; };
 		C2A2FAE012D0000110027AB66 /* wavenet/a2_fast.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/a2_fast.cpp; sourceTree = "<group>"; };
-		C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused.cpp; sourceTree = "<group>"; };
 		C2A2FAE022D0000110027AB66 /* wavenet/a2_fast.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/a2_fast.h; sourceTree = "<group>"; };
+		C2F05ED012D0000110027AB66 /* wavenet/fused.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = wavenet/fused.cpp; sourceTree = "<group>"; };
 		C2F05ED022D0000110027AB66 /* wavenet/fused.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = wavenet/fused.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -3129,7 +3129,7 @@
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_LOCATION = YES;
-				DEVELOPMENT_TEAM = "$(DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = 686EDA2T8T;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				EXECUTABLE_EXTENSION = "";
@@ -3210,7 +3210,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_LOCATION = YES;
-				DEVELOPMENT_TEAM = "$(DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = 686EDA2T8T;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				EXECUTABLE_EXTENSION = "";
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
@@ -4425,7 +4425,7 @@
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)";
 				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_LOCATION = YES;
-				DEVELOPMENT_TEAM = "$(DEVELOPMENT_TEAM)";
+				DEVELOPMENT_TEAM = 686EDA2T8T;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				EXECUTABLE_EXTENSION = "";
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
